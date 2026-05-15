@@ -1,0 +1,17 @@
+{
+  "generatedAt": "sample",
+  "sources": [
+    "zhuojg/chinese-calligraphy-dataset"
+  ],
+  "characters": {
+    "和": [
+      {
+        "char": "和",
+        "source": "sample",
+        "author": "示例",
+        "script": "行书",
+        "image": "data/sample/和-001.jpg"
+      }
+    ]
+  }
+}

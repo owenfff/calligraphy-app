@@ -1,0 +1,16 @@
+.DS_Store
+
+# Large local datasets. Download/regenerate locally; do not commit to GitHub.
+vendor/
+data/characters.local.json
+
+# Local preview/debug screenshots.
+*.png
+!assets/**/*.png
+
+# Python/cache/build leftovers.
+__pycache__/
+.pytest_cache/
+.venv/
+node_modules/
+

@@ -1,0 +1,38 @@
+[
+  {
+    "id": "zhuojg",
+    "name": "zhuojg/chinese-calligraphy-dataset",
+    "role": "单字图库主库",
+    "license": "Apache-2.0",
+    "use": "优先接入。适合按汉字检索不同书家/风格的单字图片。",
+    "url": "https://github.com/zhuojg/chinese-calligraphy-dataset",
+    "localOnly": false
+  },
+  {
+    "id": "mccd",
+    "name": "SCUT-DLVCLab/MCCD",
+    "role": "研究增强库",
+    "license": "CC BY-NC-ND 4.0 / 需申请",
+    "use": "自用研究可申请后本地接入；不要打包公开发布或商用。",
+    "url": "https://github.com/SCUT-DLVCLab/MCCD",
+    "localOnly": true
+  },
+  {
+    "id": "unicalli",
+    "name": "TSXu/UniCalli_dataset",
+    "role": "整帖/列级标注参考库",
+    "license": "CC BY-NC-ND 4.0",
+    "use": "自用可参考 bounding boxes 和释文结构；公开产品需替换为授权数据。",
+    "url": "https://huggingface.co/datasets/TSXu/UniCalli_dataset",
+    "localOnly": true
+  },
+  {
+    "id": "armcd",
+    "name": "lhl322001/DiffACR / ARMCD",
+    "role": "古代碑帖单字修复库",
+    "license": "需邮件/问卷申请",
+    "use": "适合补古代碑帖单字样本；偏研究用途，本地自用导入。",
+    "url": "https://github.com/lhl322001/DiffACR",
+    "localOnly": true
+  }
+]
