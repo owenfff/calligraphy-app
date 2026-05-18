@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="paper" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#efe8dc"/>
+      <stop offset=".54" stop-color="#f8f2e8"/>
+      <stop offset="1" stop-color="#e9e1d4"/>
+    </linearGradient>
+    <filter id="paperNoise">
+      <feTurbulence type="fractalNoise" baseFrequency=".72" numOctaves="2" seed="12"/>
+      <feColorMatrix type="saturate" values="0"/>
+      <feComponentTransfer>
+        <feFuncA type="table" tableValues="0 .085"/>
+      </feComponentTransfer>
+    </filter>
+    <filter id="wetWash" x="-24%" y="-24%" width="148%" height="148%">
+      <feTurbulence type="fractalNoise" baseFrequency=".01 .03" numOctaves="3" seed="8" result="wash"/>
+      <feDisplacementMap in="SourceGraphic" in2="wash" scale="22"/>
+      <feGaussianBlur stdDeviation="18"/>
+    </filter>
+    <filter id="dryBrush" x="-14%" y="-14%" width="128%" height="128%">
+      <feTurbulence type="fractalNoise" baseFrequency=".06 .26" numOctaves="5" seed="37" result="fibers"/>
+      <feDisplacementMap in="SourceGraphic" in2="fibers" scale="8"/>
+      <feGaussianBlur stdDeviation=".45"/>
+    </filter>
+    <radialGradient id="softInk" cx="50%" cy="50%" r="58%">
+      <stop offset="0" stop-color="#101312" stop-opacity=".16"/>
+      <stop offset=".58" stop-color="#101312" stop-opacity=".07"/>
+      <stop offset="1" stop-color="#101312" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="1600" height="900" fill="url(#paper)"/>
+  <rect width="1600" height="900" filter="url(#paperNoise)" opacity=".68"/>
+
+  <g filter="url(#wetWash)" opacity=".62">
+    <ellipse cx="225" cy="650" rx="360" ry="210" fill="url(#softInk)"/>
+    <ellipse cx="1330" cy="244" rx="330" ry="180" fill="url(#softInk)"/>
+    <ellipse cx="1056" cy="744" rx="420" ry="140" fill="#101312" opacity=".055"/>
+    <ellipse cx="512" cy="170" rx="310" ry="120" fill="#101312" opacity=".045"/>
+    <ellipse cx="812" cy="446" rx="480" ry="230" fill="#f8f2e8" opacity=".76"/>
+  </g>
+
+  <g filter="url(#dryBrush)" fill="none" stroke="#10100e" stroke-linecap="round" stroke-linejoin="round" opacity=".12">
+    <path d="M74 350 C210 315 346 328 486 392" stroke-width="8"/>
+    <path d="M1104 382 C1254 336 1418 354 1542 430" stroke-width="8"/>
+    <path d="M174 816 C390 760 592 780 742 832" stroke-width="6"/>
+    <path d="M902 118 C1020 98 1122 122 1214 174" stroke-width="6"/>
+    <path d="M18 604 C158 566 302 588 416 654" stroke-width="5"/>
+    <path d="M1198 704 C1330 662 1458 684 1586 748" stroke-width="5"/>
+  </g>
+
+  <g filter="url(#wetWash)" opacity=".26">
+    <circle cx="312" cy="314" r="9" fill="#101312"/>
+    <circle cx="354" cy="345" r="4" fill="#101312"/>
+    <circle cx="1295" cy="646" r="10" fill="#101312"/>
+    <circle cx="1252" cy="682" r="5" fill="#101312"/>
+    <circle cx="1010" cy="116" r="6" fill="#101312"/>
+    <circle cx="1052" cy="151" r="3" fill="#101312"/>
+  </g>
+
+  <rect width="1600" height="900" fill="#f8f2e8" opacity=".08"/>
+</svg>

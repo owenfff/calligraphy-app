@@ -1,0 +1,1416 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>手追 — 心摹手追，不过方寸之间</title>
+  <style>
+    :root {
+      --ink:       #171917;
+      --ink-light: #3f4742;
+      --muted:     #6a746e;
+      --paper:     #e8ece5;
+      --panel:     #f1f3ec;
+      --line:      #c5ccc1;
+      --red:       #9b2d22;
+      --red-seal:  #a03a2a;
+      --green:     #2f685f;
+      --gold:      #b48034;
+      --shadow: 0 18px 45px rgba(31, 45, 40, .14);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans SC", "PingFang SC", "STKaiti", "KaiTi", serif, sans-serif;
+      color: var(--ink);
+      background: var(--paper);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      position: relative;
+      overflow-x: hidden;
+      background: #e8ece5;
+    }
+
+    /* ============================================
+       毛笔水墨背景 — 笔势 · 飞白 · 墨晕 · 留白
+       ============================================ */
+    .ink-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      background-color: #e8ece5;
+      background-image:
+        radial-gradient(ellipse 44% 28% at 50% 50%, rgba(244, 247, 240, .92), rgba(244, 247, 240, .62) 52%, transparent 76%),
+        radial-gradient(ellipse 60% 34% at 50% 100%, rgba(151, 177, 168, .22), transparent 72%),
+        linear-gradient(180deg, rgba(230, 238, 232, .22), rgba(214, 224, 218, .34)),
+        url("assets/ink-calligraphy-bg.svg"),
+        radial-gradient(ellipse 70% 28% at 50% 17%, rgba(248, 250, 244, .54), transparent 62%),
+        linear-gradient(180deg, rgba(235, 240, 233, .76), rgba(203, 216, 210, .5) 58%, rgba(232, 236, 229, .9));
+      background-size: cover, cover, cover, cover, cover, cover;
+      background-position: center, center, center, center, center, center;
+    }
+
+    .ink-bg::before,
+    .ink-bg::after {
+      content: "";
+      position: absolute;
+      inset: auto -8vw 0;
+      height: 78vh;
+      background-repeat: no-repeat;
+      transform-origin: center bottom;
+      mix-blend-mode: multiply;
+      display: none;
+    }
+
+    .ink-bg::before {
+      bottom: 4vh;
+      opacity: .1;
+      filter: blur(18px) saturate(.35);
+      background-image:
+        linear-gradient(142deg, transparent 0 24%, rgba(20, 24, 24, .42) 24.4% 37%, transparent 37.4%),
+        linear-gradient(118deg, transparent 0 34%, rgba(16, 19, 19, .34) 34.4% 49%, transparent 49.4%),
+        linear-gradient(62deg, transparent 0 46%, rgba(20, 24, 24, .36) 46.4% 58%, transparent 58.4%),
+        linear-gradient(225deg, transparent 0 21%, rgba(26, 30, 30, .45) 21.4% 38%, transparent 38.4%),
+        radial-gradient(ellipse 16% 42% at 18% 72%, rgba(24, 29, 29, .55) 0 38%, rgba(24, 29, 29, .18) 62%, transparent 76%),
+        radial-gradient(ellipse 19% 50% at 34% 54%, rgba(15, 19, 20, .56) 0 44%, rgba(15, 19, 20, .18) 66%, transparent 79%),
+        radial-gradient(ellipse 18% 46% at 83% 62%, rgba(18, 22, 22, .58) 0 42%, rgba(18, 22, 22, .2) 64%, transparent 80%),
+        radial-gradient(ellipse 14% 40% at 70% 70%, rgba(20, 24, 24, .38) 0 38%, rgba(20, 24, 24, .12) 62%, transparent 78%),
+        radial-gradient(ellipse 70% 14% at 50% 74%, rgba(247, 242, 232, .96) 0 28%, rgba(247, 242, 232, .58) 47%, transparent 73%),
+        radial-gradient(ellipse 94% 17% at 52% 86%, rgba(37, 43, 43, .22) 0 20%, rgba(37, 43, 43, .08) 43%, transparent 68%);
+      background-size:
+        42% 68%, 45% 70%, 43% 62%, 42% 66%,
+        100% 100%, 100% 100%, 100% 100%, 100% 100%,
+        100% 100%, 100% 100%;
+      background-position:
+        8% 68%, 17% 51%, 67% 59%, 72% 61%,
+        center, center, center, center, center, center;
+    }
+
+    .ink-bg::after {
+      height: 44vh;
+      bottom: 0;
+      opacity: .1;
+      filter: blur(16px) saturate(.35);
+      background-image:
+        radial-gradient(ellipse 17% 42% at 50% 48%, rgba(17, 20, 20, .68) 0 34%, rgba(17, 20, 20, .2) 56%, transparent 72%),
+        radial-gradient(ellipse 14% 26% at 47% 68%, rgba(20, 23, 22, .76) 0 28%, rgba(20, 23, 22, .18) 62%, transparent 78%),
+        linear-gradient(90deg, transparent 0 45%, rgba(15, 18, 17, .85) 45.3% 45.8%, transparent 46.2%),
+        radial-gradient(ellipse 4% 16% at 48% 39%, rgba(12, 15, 15, .82) 0 40%, transparent 62%),
+        radial-gradient(ellipse 8% 5% at 44% 39%, rgba(12, 15, 15, .75) 0 38%, transparent 72%),
+        radial-gradient(ellipse 9% 5% at 53% 35%, rgba(12, 15, 15, .68) 0 40%, transparent 76%),
+        radial-gradient(ellipse 100% 10% at 50% 78%, rgba(23, 26, 25, .32) 0 20%, rgba(23, 26, 25, .11) 42%, transparent 72%),
+        repeating-linear-gradient(178deg, transparent 0 13px, rgba(21, 24, 24, .11) 14px 15px, transparent 17px 31px),
+        radial-gradient(ellipse 46% 22% at 15% 48%, rgba(17, 21, 21, .3) 0 28%, rgba(17, 21, 21, .1) 53%, transparent 73%),
+        radial-gradient(ellipse 42% 20% at 86% 51%, rgba(17, 21, 21, .29) 0 30%, rgba(17, 21, 21, .1) 54%, transparent 74%);
+      background-size:
+        100% 100%, 100% 100%, 100% 100%,
+        100% 100%, 100% 100%, 100% 100%,
+        100% 100%, 100% 36%, 100% 100%, 100% 100%;
+      background-position: center, center, center, center, center, center, center, center bottom, center, center;
+    }
+
+    .script-wash,
+    .glyph-wash {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      mix-blend-mode: multiply;
+    }
+
+    .rain-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      width: 100vw;
+      height: 100vh;
+      opacity: .46;
+      mix-blend-mode: multiply;
+    }
+
+    .script-strip {
+      position: absolute;
+      width: 0;
+      height: 0;
+      transform: translate(-50%, -50%) rotate(var(--rotate));
+      opacity: 1;
+    }
+
+    .script-strip img {
+      position: absolute;
+      width: var(--size);
+      height: var(--size);
+      left: var(--sx);
+      top: var(--sy);
+      object-fit: contain;
+      opacity: var(--alpha);
+      transform: rotate(var(--r));
+      filter: grayscale(1) contrast(1.18) blur(.42px);
+      translate: 0 0;
+      animation: floatGlyph var(--float-duration, 14s) ease-in-out infinite;
+      animation-delay: var(--float-delay, 0s);
+      will-change: translate, opacity;
+    }
+
+    .glyph-wash img {
+      position: absolute;
+      width: var(--size);
+      height: var(--size);
+      left: var(--x);
+      top: var(--y);
+      object-fit: contain;
+      opacity: var(--alpha);
+      transform: rotate(var(--rotate));
+      filter: grayscale(1) contrast(1.22) blur(.18px);
+      translate: 0 0;
+      animation: floatGlyph var(--float-duration, 15s) ease-in-out infinite;
+      animation-delay: var(--float-delay, 0s);
+      will-change: translate, opacity;
+    }
+
+    .script-strip img:nth-child(3n+1),
+    .glyph-wash img:nth-child(3n+1) {
+      --float-x: 7px;
+      --float-y: -10px;
+      --float-duration: 13s;
+      --float-delay: -2s;
+    }
+    .script-strip img:nth-child(3n+2),
+    .glyph-wash img:nth-child(3n+2) {
+      --float-x: -9px;
+      --float-y: 8px;
+      --float-duration: 17s;
+      --float-delay: -6s;
+    }
+    .script-strip img:nth-child(3n),
+    .glyph-wash img:nth-child(3n) {
+      --float-x: 5px;
+      --float-y: 11px;
+      --float-duration: 19s;
+      --float-delay: -10s;
+    }
+
+    @keyframes floatGlyph {
+      0%, 100% {
+        translate: 0 0;
+      }
+      45% {
+        translate: var(--float-x, 6px) var(--float-y, -8px);
+      }
+      70% {
+        translate: calc(var(--float-x, 6px) * -.45) calc(var(--float-y, -8px) * .55);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .rain-canvas {
+        display: none;
+      }
+
+      .script-strip img,
+      .glyph-wash img {
+        animation: none;
+        translate: 0 0;
+      }
+    }
+
+    .glyph-wash::after {
+      content: "";
+      position: absolute;
+      inset: 18vh 18vw 13vh;
+      border-radius: 50%;
+      background:
+        radial-gradient(ellipse at center,
+          rgba(250, 246, 238, .82) 0 44%,
+          rgba(250, 246, 238, .52) 62%,
+          rgba(250, 246, 238, 0) 82%);
+      filter: blur(38px);
+    }
+
+    .rain-toggle {
+      position: fixed;
+      right: clamp(14px, 4vw, 34px);
+      bottom: clamp(16px, 5vh, 42px);
+      z-index: 4;
+      width: 46px;
+      height: 46px;
+      min-height: 46px;
+      padding: 0;
+      border-radius: 999px;
+      border-color: rgba(47, 104, 95, .34);
+      background: rgba(238, 242, 235, .6);
+      color: rgba(23, 25, 23, .74);
+      backdrop-filter: blur(8px);
+      box-shadow: 0 10px 28px rgba(31, 45, 40, .1);
+      font-family: "STKaiti", "KaiTi", serif;
+      font-size: 22px;
+    }
+    .rain-toggle.active {
+      background: rgba(47, 104, 95, .86);
+      border-color: rgba(47, 104, 95, .9);
+      color: #f4f7f1;
+    }
+
+    @media (max-width: 900px) {
+      .glyph-wash .edge-hide { display: none; }
+      .script-strip .edge-hide { display: none; }
+      .glyph-wash img {
+        width: calc(var(--size) * .82);
+        height: calc(var(--size) * .82);
+        opacity: calc(var(--alpha) * .9);
+      }
+      .glyph-wash::after { inset: 20vh 7vw 17vh; }
+    }
+
+    @media (max-width: 620px) {
+      .glyph-wash .mobile-hide { display: none; }
+      .script-strip .mobile-hide { display: none; }
+      .glyph-wash img {
+        width: calc(var(--size) * .68);
+        height: calc(var(--size) * .68);
+        opacity: calc(var(--alpha) * .82);
+      }
+      .glyph-wash::after {
+        inset: 23vh 3vw 22vh;
+        filter: blur(36px);
+      }
+    }
+
+    /* 宣纸纤维纹理 + 墨色内边缘渗化效果 */
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        /* 纸纹 — 纵向纤维 */
+        repeating-linear-gradient(
+          0deg, transparent, transparent 2px,
+          rgba(139, 119, 90, .008) 2px, rgba(139, 119, 90, .008) 4px
+        ),
+        /* 纸纹 — 横向纤维 */
+        repeating-linear-gradient(
+          90deg, transparent, transparent 3px,
+          rgba(139, 119, 90, .006) 3px, rgba(139, 119, 90, .006) 6px
+        ),
+        /* 边缘渗墨 — 四边微妙加深模拟宣纸吸墨 */
+        radial-gradient(ellipse 80% 50% at 50% 100%, rgba(26,22,18,.04) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 40% at 0% 50%, rgba(26,22,18,.025) 0%, transparent 50%),
+        radial-gradient(ellipse 60% 40% at 100% 50%, rgba(26,22,18,.025) 0%, transparent 50%),
+        radial-gradient(ellipse 70% 30% at 50% 0%, rgba(26,22,18,.015) 0%, transparent 40%);
+      mix-blend-mode: multiply;
+      opacity: .5;
+    }
+
+    button, input {
+      font: inherit;
+    }
+
+    button {
+      border: 1px solid var(--line);
+      background: rgba(248, 242, 232, .8);
+      color: var(--ink);
+      border-radius: 8px;
+      min-height: 40px;
+      padding: 0 14px;
+      cursor: pointer;
+      transition: background .2s, border-color .2s;
+    }
+
+    button:hover { border-color: #c8b9a3; background: rgba(248, 242, 232, .92); }
+    button.active, .primary { background: var(--ink); color: #faf5ec; border-color: var(--ink); }
+    button.active:hover, .primary:hover { background: #2d241e; }
+
+    .shell {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 24px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .home-view .top { display: none; }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .seal {
+      width: 46px;
+      height: 46px;
+      display: grid;
+      place-items: center;
+      border-radius: 8px;
+      background: var(--red-seal);
+      font-family: "STKaiti", "KaiTi", serif;
+      font-size: 24px;
+      color: #f8f2e8;
+      box-shadow: inset 0 0 0 3px rgba(255, 255, 255, .22);
+    }
+
+    .brand-text { line-height: 1.3; }
+    .brand-text h1 {
+      font-family: "STKaiti", "KaiTi", serif;
+      font-size: 26px;
+      font-weight: 500;
+      letter-spacing: 4px;
+      margin: 0;
+    }
+    h1, h2, h3, p { margin: 0; }
+    h2 { font-size: 22px; }
+    h3 { font-size: 17px; }
+
+    .muted {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.65;
+    }
+
+    .page { display: none; }
+    .page.active { display: block; }
+
+    .hero {
+      position: relative;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 64px 28px 18vh;
+      overflow: hidden;
+    }
+
+    .hero::before,
+    .hero::after {
+      content: "";
+      position: absolute;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .hero::before {
+      left: 50%;
+      top: 50%;
+      width: min(760px, 84vw);
+      height: min(500px, 60vh);
+      transform: translate(-50%, -47%);
+      border-radius: 50%;
+      background:
+        radial-gradient(ellipse 50% 28% at 50% 48%, rgba(248, 244, 236, .78), rgba(248, 244, 236, .48) 42%, transparent 72%);
+      filter: blur(16px);
+      opacity: .92;
+    }
+
+    .hero::after {
+      left: 11vw;
+      right: 11vw;
+      bottom: 9vh;
+      height: 18vh;
+      opacity: .26;
+      background:
+        repeating-linear-gradient(178deg, transparent 0 11px, rgba(22, 25, 24, .1) 12px 13px, transparent 14px 25px),
+        radial-gradient(ellipse 46% 26% at 50% 30%, rgba(19, 22, 22, .26), transparent 65%);
+      mask-image: linear-gradient(90deg, transparent, #000 15%, #000 84%, transparent);
+    }
+
+    .hero-inner {
+      width: min(660px, 100%);
+      text-align: center;
+      position: relative;
+      z-index: 2;
+    }
+
+    .hero-mark {
+      display: inline-grid;
+      place-items: center;
+      width: 52px;
+      height: 52px;
+      margin-bottom: 18px;
+      border-radius: 8px;
+      background: var(--red-seal);
+      color: #f8f2e8;
+      font-family: "STKaiti", "KaiTi", serif;
+      font-size: 28px;
+      box-shadow: inset 0 0 0 3px rgba(255, 255, 255, .22);
+    }
+
+    .hero .subtitle {
+      font-family: "STKaiti", "KaiTi", serif;
+      color: var(--ink-light);
+      font-size: clamp(15px, 2vw, 20px);
+      letter-spacing: 6px;
+      margin-bottom: 8px;
+      opacity: .75;
+    }
+
+    .hero h2 {
+      font-family: "STKaiti", "KaiTi", serif;
+      font-size: clamp(72px, 12vw, 120px);
+      font-weight: 500;
+      line-height: 1.05;
+      margin-bottom: 6px;
+      letter-spacing: 8px;
+      color: var(--ink);
+      text-shadow: 0 0 1px rgba(32, 27, 22, .3);
+      position: relative;
+      display: inline-block;
+    }
+
+    .hero h2::before,
+    .hero h2::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      width: clamp(40px, 6vw, 80px);
+      height: 1px;
+      background: linear-gradient(
+        90deg, transparent,
+        rgba(32, 27, 22, .12) 30%,
+        rgba(32, 27, 22, .18) 50%,
+        rgba(32, 27, 22, .12) 70%,
+        transparent
+      );
+    }
+    .hero h2::before { right: calc(100% + 20px); }
+    .hero h2::after { left: calc(100% + 20px); }
+
+    .hero .desc {
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.7;
+      max-width: 440px;
+      margin: 0 auto;
+      opacity: .85;
+    }
+
+    .searchbar {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 10px;
+      max-width: 560px;
+      margin: 32px auto 0;
+    }
+
+    .searchbar input {
+      width: 100%;
+      height: 58px;
+      border: 1px solid rgba(39, 101, 93, .5);
+      border-radius: 999px;
+      padding: 0 20px;
+      background: rgba(255, 253, 248, .65);
+      outline: none;
+      font-size: 17px;
+      transition: border-color .2s, box-shadow .2s, background .2s;
+      backdrop-filter: blur(4px);
+    }
+
+    .searchbar input:focus {
+      border-color: var(--green);
+      background: rgba(255, 253, 248, .88);
+      box-shadow: 0 0 0 3px rgba(39, 101, 93, .1);
+    }
+    .searchbar input::placeholder { color: rgba(113, 105, 95, .5); }
+    .searchbar button { min-width: 62px; border-radius: 999px; font-size: 18px; }
+
+    .content-title {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 28px 0 14px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .results { display: none; }
+    .results.on { display: block; }
+
+    .post-card {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(248, 242, 232, .72);
+      overflow: hidden;
+      cursor: pointer;
+      box-shadow: 0 10px 28px rgba(48, 36, 22, .08);
+      transition: box-shadow .2s, transform .2s;
+    }
+    .post-card:hover { box-shadow: 0 14px 36px rgba(48, 36, 22, .12); transform: translateY(-2px); }
+
+    .thumb {
+      position: relative;
+      aspect-ratio: 4 / 3;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse 60% 28% at 50% 42%, rgba(32, 27, 22, .12), transparent 70%),
+        linear-gradient(135deg, rgba(155, 45, 34, .08), transparent 30%),
+        #eadfce;
+    }
+    .thumb::after {
+      content: "图像暂未载入";
+      position: absolute;
+      inset: 0;
+      display: none;
+      place-items: center;
+      color: rgba(74, 66, 57, .7);
+      font-size: 14px;
+      letter-spacing: 2px;
+    }
+    .thumb.missing::after { display: grid; }
+
+    .post-card img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: sepia(.2) contrast(1.06);
+      background: #eadfce;
+    }
+    .thumb.missing img { display: none; }
+    .post-card .body { padding: 14px; }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      min-height: 26px;
+      padding: 0 8px;
+      border-radius: 6px;
+      background: rgba(39, 101, 93, .1);
+      color: var(--green);
+      font-size: 12px;
+      margin-bottom: 8px;
+    }
+
+    .detail-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 320px;
+      gap: 20px;
+    }
+
+    .viewer-card, .side-panel, .single-card {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(248, 242, 232, .8);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .viewer-head, .panel-head {
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .viewer {
+      position: relative;
+      height: 68vh;
+      min-height: 460px;
+      overflow: hidden;
+      background: #27231d;
+      cursor: grab;
+      touch-action: none;
+    }
+    .viewer.dragging { cursor: grabbing; }
+
+    .viewer img {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      max-width: none;
+      transform-origin: center;
+      user-select: none;
+      pointer-events: none;
+      filter: sepia(.12) contrast(1.04);
+      box-shadow: 0 16px 42px rgba(0, 0, 0, .3);
+    }
+
+    .tap-hint {
+      position: absolute;
+      left: 14px;
+      bottom: 14px;
+      z-index: 2;
+      padding: 7px 10px;
+      border-radius: 7px;
+      background: rgba(32, 27, 22, .78);
+      color: #f8f2e8;
+      font-size: 13px;
+      pointer-events: none;
+    }
+
+    .hotspots { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
+
+    .char-hotspot {
+      position: absolute;
+      min-height: 0;
+      padding: 0;
+      border: 1px solid rgba(180, 128, 52, .86);
+      border-radius: 7px;
+      background: rgba(180, 128, 52, .12);
+      pointer-events: auto;
+      box-shadow: 0 0 0 1px rgba(32, 27, 22, .34);
+    }
+    .char-hotspot span {
+      position: absolute;
+      left: 50%; top: 50%;
+      transform: translate(-50%, -50%);
+      display: grid;
+      place-items: center;
+      width: 28px; height: 28px;
+      border-radius: 999px;
+      background: rgba(32, 27, 22, .82);
+      font-family: "STKaiti", "KaiTi", serif;
+      font-size: 19px;
+      line-height: 1;
+      color: #f8f2e8;
+    }
+
+    .zoom-controls { display: flex; align-items: center; gap: 8px; }
+    .zoom-controls button { width: 40px; padding: 0; }
+
+    .char-list {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      padding: 14px;
+      max-height: 68vh;
+      overflow: auto;
+    }
+
+    .char-button {
+      min-height: 58px;
+      text-align: center;
+      background: rgba(255, 253, 248, .82);
+      padding: 7px;
+    }
+    .char-button strong {
+      display: block;
+      font-family: "STKaiti", "KaiTi", serif;
+      font-size: 30px;
+      font-weight: 500;
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+    .char-button .index { color: var(--muted); font-size: 11px; }
+
+    .single-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 720px);
+      gap: 22px;
+      align-items: start;
+      justify-content: center;
+    }
+    .single-card { padding: 18px; }
+
+    .char-preview {
+      position: relative;
+      aspect-ratio: 1;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+      background: rgba(255, 253, 248, .9);
+    }
+    .primary-sample {
+      position: absolute;
+      inset: 0;
+      display: none;
+      width: 100%; height: 100%;
+      object-fit: contain;
+      padding: 7%;
+      background: #f8f2e8;
+      filter: sepia(.12) contrast(1.04);
+    }
+    .char-preview.has-glyph .primary-sample { display: block; }
+
+    .missing-original {
+      position: absolute;
+      inset: 0;
+      display: none;
+      place-items: center;
+      padding: 28px;
+      text-align: center;
+      background: radial-gradient(circle at 50% 45%, rgba(180, 128, 52, .08), transparent 48%), #f8f2e8;
+    }
+    .char-preview.is-empty .missing-original { display: grid; }
+    .missing-original p { max-width: 360px; color: var(--muted); font-size: 15px; line-height: 1.7; }
+    .missing-original .status-label {
+      display: inline-flex;
+      align-items: center;
+      min-height: 30px;
+      padding: 0 10px;
+      margin-bottom: 12px;
+      border: 1px solid rgba(155, 45, 34, .24);
+      border-radius: 7px;
+      background: rgba(155, 45, 34, .08);
+      color: var(--red);
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .crop { position: absolute; inset: 0; background-repeat: no-repeat; filter: sepia(.16) contrast(1.08); }
+
+    .grid-lines {
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(45deg, transparent calc(50% - 1px), rgba(155, 45, 34, .42) 50%, transparent calc(50% + 1px)),
+        linear-gradient(-45deg, transparent calc(50% - 1px), rgba(155, 45, 34, .42) 50%, transparent calc(50% + 1px)),
+        linear-gradient(rgba(155, 45, 34, .3) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(155, 45, 34, .3) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 50% 50%, 50% 50%;
+      pointer-events: none;
+    }
+    .source a { color: var(--green); }
+
+    @media (max-width: 900px) {
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .detail-layout, .single-layout { grid-template-columns: 1fr; }
+      .viewer { height: 58vh; min-height: 380px; }
+      .char-list { grid-template-columns: repeat(6, minmax(0, 1fr)); max-height: none; }
+      .char-button { min-height: 78px; }
+    }
+
+    @media (max-width: 620px) {
+      .shell { padding: 12px; }
+      .top { align-items: flex-start; flex-direction: column; }
+      .top button { align-self: stretch; }
+      .hero { min-height: 100vh; padding: 42px 18px 16vh; }
+      .searchbar { grid-template-columns: 1fr; }
+      .grid { grid-template-columns: 1fr; }
+      .content-title { align-items: stretch; flex-direction: column; margin: 20px 0 12px; }
+      .content-title button { width: 100%; }
+      .viewer-head, .panel-head { align-items: flex-start; flex-direction: column; padding: 14px; }
+      .zoom-controls { width: 100%; display: grid; grid-template-columns: 44px 1fr 44px 64px; }
+      .zoom-controls button { width: 100%; }
+      .viewer { height: 54vh; min-height: 320px; }
+      .tap-hint { left: 10px; right: 10px; bottom: 10px; text-align: center; }
+      .char-list { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; padding: 10px; }
+      .char-button { min-height: 70px; padding: 8px; text-align: center; }
+      .char-button strong { font-size: 30px; }
+      .single-card { padding: 14px; }
+      .hero h2::before, .hero h2::after { display: none; }
+    }
+
+    @media (max-width: 430px) {
+      h1 { font-size: 21px; }
+      .brand-text h1 { font-size: 22px; }
+      h2 { font-size: 20px; }
+      .brand { align-items: flex-start; }
+      .seal { width: 40px; height: 40px; font-size: 22px; }
+      .hero h2 { font-size: 56px; }
+      .hero .subtitle { font-size: 14px; }
+      .viewer { height: 50vh; min-height: 300px; }
+      .char-hotspot span { width: 24px; height: 24px; font-size: 17px; }
+      .sample-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+  </style>
+</head>
+<body class="home-view">
+  <!-- ====== 水墨画背景 ====== -->
+  <div class="ink-bg" aria-hidden="true"></div>
+  <canvas class="rain-canvas" id="rainCanvas" aria-hidden="true"></canvas>
+  <div class="script-wash" aria-hidden="true">
+    <div class="script-strip" style="--x:24vw;--y:18vh;--rotate:-5deg; left:var(--x); top:var(--y);">
+      <img src="vendor/zhuojg/extracted/chinese-calligraphy-dataset/chinese-calligraphy-dataset/永/106056.jpg" style="--sx:-250px;--sy:-42px;--size:58px;--r:-13deg;--alpha:.14" alt="">
+      <img src="vendor/zhuojg/extracted/chinese-calligraphy-dataset/chinese-calligraphy-dataset/和/103616.jpg" style="--sx:-178px;--sy:10px;--size:42px;--r:8deg;--alpha:.1" alt="">
+      <img src="vendor/zhuojg/extracted/chinese-calligraphy-dataset/chinese-calligraphy-dataset/九/102743.jpg" style="--sx:-112px;--sy:-24px;--size:54px;--r:-5deg;--alpha:.12" alt="">
+      <img src="vendor/zhuojg/extracted/chinese-calligraphy-dataset/chinese-calligraphy-dataset/年/104610.jpg" style="--sx:-48px;--sy:25px;--size:46px;--r:14deg;--alpha:.09" alt="">
+      <img src="vendor/zhuojg/extracted/chinese-calligraphy-dataset/chinese-calligraphy-dataset/兰/103127.jpg" style="--sx:12px;--sy:-38px;--size:52px;--r:6deg;--alpha:.11" alt="">
+      <img src="vendor/zhuojg/extracted/chinese-calligraphy-dataset/chinese-calligraphy-dataset/亭/102812.jpg" style="--sx:70px;--sy:6px;--size:58px;--r:-11deg;--alpha:.13" alt="">
+      <img src="vendor/zhuojg/extracted/chinese-calligraphy-dataset/chinese-calligraphy-dataset/序/104631.jpg" style="--sx:136px;--sy:-20px;--size:48px;--r:16deg;--alpha:.1" alt="">
+      <img src="vendor/zhuojg/extracted/chinese-calligraphy-dataset/chinese-calligraphy-dataset/之/102724.jpg" style="--sx:196px;--sy:18px;--size:42px;--r:-7deg;--alpha:.08" alt="">
+      <img class="mobile-hide" src="vendor/zhuojg/extracted/chinese-calligraphy-dataset/chinese-calligraphy-dataset/会/102885.jpg" style="--sx:252px;--sy:-32px;--size:48px;--r:12deg;--alpha:.09" alt="">
+      <img class="mobile-hide" src="vendor/zhuojg/extracted/chinese-calligraphy-dataset/chinese-calligraphy-dataset/稽/107344.jpg" style="--sx:302px;--sy:16px;--size:44px;--r:-16deg;--alpha:.08" alt="">
+      <img class="edge-hide" src="vendor/zhuojg/extracted/chinese-calligraphy-dataset/chinese-calligraphy-dataset/山/104425.jpg" style="--sx:356px;--sy:-30px;--size:50px;--r:4deg;--alpha:.09" alt="">
+      <img class="edge-hide" src="vendor/zhuojg/extracted/chinese-calligraphy-dataset/chinese-calligraphy-dataset/阴/101981.jpg" style="--sx:412px;--sy:12px;--size:44px;--r:17deg;--alpha:.08" alt="">
+    </div>
+    <div class="script-strip" style="--x:79vw;--y:28vh;--rotate:7deg; left:var(--x); top:var(--y);">
+      <img src="vendor/zhuojg/extracted/chinese-calligraphy-dataset/chinese-calligraphy-dataset/大/104035.jpg" style="--sx:-245px;--sy:-36px;--size:54px;--r:9deg;--alpha:.1" alt="">
+      <img src="vendor/zhuojg/extracted/chinese-calligraphy-dataset/chinese-calligraphy-dataset/唐/103677.jpg" style="--sx:-184px;--sy:12px;--size:58px;--r:-10deg;--alpha:.12" alt="">
+      <img src="vendor/zhuojg/extracted/chinese-calligraphy-dataset/chinese-calligraphy-dataset/西/100907.jpg" style="--sx:-126px;--sy:-28px;--size:44px;--r:15deg;--alpha:.08" alt="">
+      <img src="vendor/zhuojg/extracted/chinese-calligraphy-dataset/chinese-calligraphy-dataset/京/102809.jpg" style="--sx:-72px;--sy:18px;--size:48px;--r:-5deg;--alpha:.09" alt="">
+      <img src="vendor/zhuojg/extracted/chinese-calligraphy-dataset/chinese-calligraphy-dataset/千/103384.jpg" style="--sx:-14px;--sy:-22px;--size:42px;--r:8deg;--alpha:.08" alt="">
+      <img src="vendor/zhuojg/extracted/chinese-calligraphy-dataset/chinese-calligraphy-dataset/福/107279.jpg" style="--sx:38px;--sy:20px;--size:56px;--r:-16deg;--alpha:.11" alt="">
+      <img src="vendor/zhuojg/extracted/chinese-calligraphy-dataset/chinese-calligraphy-dataset/寺/104344.jpg" style="--sx:104px;--sy:-34px;--size:48px;--r:13deg;--alpha:.08" alt="">
+      <img src="vendor/zhuojg/extracted/chinese-calligraphy-dataset/chinese-calligraphy-dataset/多/104027.jpg" style="--sx:164px;--sy:10px;--size:52px;--r:-8deg;--alpha:.1" alt="">
+      <img class="mobile-hide" src="vendor/zhuojg/extracted/chinese-calligraphy-dataset/chinese-calligraphy-dataset/宝/104278.jpg" style="--sx:220px;--sy:-28px;--size:50px;--r:6deg;--alpha:.09" alt="">
+      <img class="edge-hide" src="vendor/zhuojg/extracted/chinese-calligraphy-dataset/chinese-calligraphy-dataset/佛/102930.jpg" style="--sx:272px;--sy:20px;--size:44px;--r:-13deg;--alpha:.07" alt="">
+      <img class="edge-hide" src="vendor/zhuojg/extracted/chinese-calligraphy-dataset/chinese-calligraphy-dataset/塔/103969.jpg" style="--sx:326px;--sy:-20px;--size:52px;--r:14deg;--alpha:.09" alt="">
+      <img class="edge-hide" src="vendor/zhuojg/extracted/chinese-calligraphy-dataset/chinese-calligraphy-dataset/颜/102231.jpg" style="--sx:384px;--sy:12px;--size:46px;--r:-4deg;--alpha:.08" alt="">
+    </div>
+    <div class="script-strip" style="--x:30vw;--y:78vh;--rotate:5deg; left:var(--x); top:var(--y);">
+      <img src="vendor/zhuojg/extracted/chinese-calligraphy-dataset/chinese-calligraphy-dataset/欧/105942.jpg" style="--sx:-220px;--sy:-30px;--size:54px;--r:-9deg;--alpha:.1" alt="">
+      <img src="vendor/zhuojg/extracted/chinese-calligraphy-dataset/chinese-calligraphy-dataset/阳/101978.jpg" style="--sx:-158px;--sy:18px;--size:46px;--r:13deg;--alpha:.08" alt="">
+      <img src="vendor/zhuojg/extracted/chinese-calligraphy-dataset/chinese-calligraphy-dataset/询/101047.jpg" style="--sx:-96px;--sy:-20px;--size:48px;--r:-15deg;--alpha:.09" alt="">
+      <img src="vendor/zhuojg/extracted/chinese-calligraphy-dataset/chinese-calligraphy-dataset/九/116408.jpg" style="--sx:-38px;--sy:22px;--size:42px;--r:6deg;--alpha:.075" alt="">
+      <img src="vendor/zhuojg/extracted/chinese-calligraphy-dataset/chinese-calligraphy-dataset/成/105033.jpg" style="--sx:18px;--sy:-30px;--size:52px;--r:12deg;--alpha:.095" alt="">
+      <img src="vendor/zhuojg/extracted/chinese-calligraphy-dataset/chinese-calligraphy-dataset/宫/104296.jpg" style="--sx:80px;--sy:14px;--size:50px;--r:-7deg;--alpha:.085" alt="">
+      <img class="mobile-hide" src="vendor/zhuojg/extracted/chinese-calligraphy-dataset/chinese-calligraphy-dataset/泉/106138.jpg" style="--sx:138px;--sy:-18px;--size:44px;--r:16deg;--alpha:.075" alt="">
+      <img class="mobile-hide" src="vendor/zhuojg/extracted/chinese-calligraphy-dataset/chinese-calligraphy-dataset/铭/101832.jpg" style="--sx:196px;--sy:22px;--size:50px;--r:-12deg;--alpha:.09" alt="">
+      <img class="edge-hide" src="vendor/zhuojg/extracted/chinese-calligraphy-dataset/chinese-calligraphy-dataset/真/107075.jpg" style="--sx:258px;--sy:-26px;--size:46px;--r:5deg;--alpha:.075" alt="">
+      <img class="edge-hide" src="vendor/zhuojg/extracted/chinese-calligraphy-dataset/chinese-calligraphy-dataset/卿/103427.jpg" style="--sx:312px;--sy:18px;--size:46px;--r:-15deg;--alpha:.075" alt="">
+    </div>
+    <div class="script-strip" style="--x:88vw;--y:64vh;--rotate:-4deg; left:var(--x); top:var(--y);">
+      <img src="vendor/zhuojg/extracted/chinese-calligraphy-dataset/chinese-calligraphy-dataset/怀/104831.jpg" style="--sx:-30px;--sy:-190px;--size:50px;--r:10deg;--alpha:.095" alt="">
+      <img src="vendor/zhuojg/extracted/chinese-calligraphy-dataset/chinese-calligraphy-dataset/素/107576.jpg" style="--sx:18px;--sy:-132px;--size:46px;--r:-9deg;--alpha:.085" alt="">
+      <img src="vendor/zhuojg/extracted/chinese-calligraphy-dataset/chinese-calligraphy-dataset/自/100263.jpg" style="--sx:-22px;--sy:-76px;--size:50px;--r:15deg;--alpha:.09" alt="">
+      <img src="vendor/zhuojg/extracted/chinese-calligraphy-dataset/chinese-calligraphy-dataset/叙/103482.jpg" style="--sx:26px;--sy:-18px;--size:44px;--r:-14deg;--alpha:.08" alt="">
+      <img src="vendor/zhuojg/extracted/chinese-calligraphy-dataset/chinese-calligraphy-dataset/草/100441.jpg" style="--sx:-28px;--sy:38px;--size:54px;--r:7deg;--alpha:.1" alt="">
+      <img src="vendor/zhuojg/extracted/chinese-calligraphy-dataset/chinese-calligraphy-dataset/圣/103873.jpg" style="--sx:18px;--sy:102px;--size:46px;--r:-10deg;--alpha:.085" alt="">
+      <img class="mobile-hide" src="vendor/zhuojg/extracted/chinese-calligraphy-dataset/chinese-calligraphy-dataset/僧/103070.jpg" style="--sx:-24px;--sy:158px;--size:48px;--r:16deg;--alpha:.08" alt="">
+      <img class="mobile-hide" src="vendor/zhuojg/extracted/chinese-calligraphy-dataset/chinese-calligraphy-dataset/英/100402.jpg" style="--sx:24px;--sy:210px;--size:44px;--r:-7deg;--alpha:.075" alt="">
+    </div>
+    <div class="script-strip" style="--x:8vw;--y:58vh;--rotate:5deg; left:var(--x); top:var(--y);">
+      <img src="vendor/zhuojg/extracted/chinese-calligraphy-dataset/chinese-calligraphy-dataset/临/102698.jpg" style="--sx:-24px;--sy:-160px;--size:46px;--r:9deg;--alpha:.085" alt="">
+      <img src="vendor/zhuojg/extracted/chinese-calligraphy-dataset/chinese-calligraphy-dataset/池/106082.jpg" style="--sx:22px;--sy:-108px;--size:42px;--r:-12deg;--alpha:.075" alt="">
+      <img src="vendor/zhuojg/extracted/chinese-calligraphy-dataset/chinese-calligraphy-dataset/观/100919.jpg" style="--sx:-26px;--sy:-56px;--size:52px;--r:14deg;--alpha:.095" alt="">
+      <img src="vendor/zhuojg/extracted/chinese-calligraphy-dataset/chinese-calligraphy-dataset/形/104729.jpg" style="--sx:24px;--sy:0px;--size:44px;--r:-8deg;--alpha:.08" alt="">
+      <img src="vendor/zhuojg/extracted/chinese-calligraphy-dataset/chinese-calligraphy-dataset/神/107255.jpg" style="--sx:-20px;--sy:58px;--size:50px;--r:16deg;--alpha:.09" alt="">
+      <img src="vendor/zhuojg/extracted/chinese-calligraphy-dataset/chinese-calligraphy-dataset/墨/103984.jpg" style="--sx:28px;--sy:118px;--size:54px;--r:-13deg;--alpha:.1" alt="">
+      <img class="mobile-hide" src="vendor/zhuojg/extracted/chinese-calligraphy-dataset/chinese-calligraphy-dataset/书/102753.jpg" style="--sx:-22px;--sy:178px;--size:44px;--r:7deg;--alpha:.075" alt="">
+      <img class="mobile-hide" src="vendor/zhuojg/extracted/chinese-calligraphy-dataset/chinese-calligraphy-dataset/法/106146.jpg" style="--sx:24px;--sy:228px;--size:48px;--r:-15deg;--alpha:.08" alt="">
+    </div>
+    <div class="script-strip" style="--x:50vw;--y:50vh;--rotate:-2deg; left:var(--x); top:var(--y);">
+      <img src="vendor/zhuojg/extracted/chinese-calligraphy-dataset/chinese-calligraphy-dataset/天/104040.jpg" style="--sx:-190px;--sy:-130px;--size:40px;--r:11deg;--alpha:.045" alt="">
+      <img src="vendor/zhuojg/extracted/chinese-calligraphy-dataset/chinese-calligraphy-dataset/地/103884.jpg" style="--sx:150px;--sy:-118px;--size:42px;--r:-10deg;--alpha:.045" alt="">
+      <img src="vendor/zhuojg/extracted/chinese-calligraphy-dataset/chinese-calligraphy-dataset/风/102245.jpg" style="--sx:-220px;--sy:95px;--size:44px;--r:-16deg;--alpha:.05" alt="">
+      <img src="vendor/zhuojg/extracted/chinese-calligraphy-dataset/chinese-calligraphy-dataset/云/102782.jpg" style="--sx:205px;--sy:112px;--size:42px;--r:14deg;--alpha:.045" alt="">
+      <img class="mobile-hide" src="vendor/zhuojg/extracted/chinese-calligraphy-dataset/chinese-calligraphy-dataset/清/106314.jpg" style="--sx:-84px;--sy:-160px;--size:38px;--r:7deg;--alpha:.038" alt="">
+      <img class="mobile-hide" src="vendor/zhuojg/extracted/chinese-calligraphy-dataset/chinese-calligraphy-dataset/流/106215.jpg" style="--sx:88px;--sy:150px;--size:38px;--r:-8deg;--alpha:.038" alt="">
+      <img class="mobile-hide" src="vendor/zhuojg/extracted/chinese-calligraphy-dataset/chinese-calligraphy-dataset/曲/105590.jpg" style="--sx:-150px;--sy:150px;--size:40px;--r:15deg;--alpha:.04" alt="">
+      <img class="mobile-hide" src="vendor/zhuojg/extracted/chinese-calligraphy-dataset/chinese-calligraphy-dataset/水/106054.jpg" style="--sx:140px;--sy:-165px;--size:40px;--r:-12deg;--alpha:.04" alt="">
+    </div>
+    <div class="script-strip" style="--x:54vw;--y:28vh;--rotate:10deg; left:var(--x); top:var(--y);">
+      <img src="vendor/zhuojg/extracted/chinese-calligraphy-dataset/chinese-calligraphy-dataset/左/104533.jpg" style="--sx:-110px;--sy:-30px;--size:38px;--r:-9deg;--alpha:.045" alt="">
+      <img src="vendor/zhuojg/extracted/chinese-calligraphy-dataset/chinese-calligraphy-dataset/右/103515.jpg" style="--sx:92px;--sy:20px;--size:38px;--r:12deg;--alpha:.045" alt="">
+      <img class="mobile-hide" src="vendor/zhuojg/extracted/chinese-calligraphy-dataset/chinese-calligraphy-dataset/言/100948.jpg" style="--sx:-18px;--sy:70px;--size:36px;--r:-16deg;--alpha:.04" alt="">
+      <img class="mobile-hide" src="vendor/zhuojg/extracted/chinese-calligraphy-dataset/chinese-calligraphy-dataset/笔/107419.jpg" style="--sx:154px;--sy:-66px;--size:40px;--r:8deg;--alpha:.04" alt="">
+      <img class="mobile-hide" src="vendor/zhuojg/extracted/chinese-calligraphy-dataset/chinese-calligraphy-dataset/势/103334.jpg" style="--sx:-166px;--sy:56px;--size:40px;--r:15deg;--alpha:.04" alt="">
+      <img class="mobile-hide" src="vendor/zhuojg/extracted/chinese-calligraphy-dataset/chinese-calligraphy-dataset/藏/100647.jpg" style="--sx:210px;--sy:52px;--size:42px;--r:-7deg;--alpha:.04" alt="">
+      <img class="mobile-hide" src="vendor/zhuojg/extracted/chinese-calligraphy-dataset/chinese-calligraphy-dataset/锋/109479.jpg" style="--sx:-220px;--sy:-70px;--size:38px;--r:11deg;--alpha:.04" alt="">
+    </div>
+  </div>
+  <div class="glyph-wash" aria-hidden="true">
+    <img src="vendor/zhuojg/extracted/chinese-calligraphy-dataset/chinese-calligraphy-dataset/永/106056.jpg" style="--x:3vw;--y:9vh;--size:136px;--rotate:-12deg;--alpha:.12" alt="">
+    <img src="vendor/zhuojg/extracted/chinese-calligraphy-dataset/chinese-calligraphy-dataset/和/117092.jpg" style="--x:15vw;--y:10vh;--size:92px;--rotate:8deg;--alpha:.085" alt="">
+    <img src="vendor/zhuojg/extracted/chinese-calligraphy-dataset/chinese-calligraphy-dataset/九/116408.jpg" style="--x:27vw;--y:13vh;--size:88px;--rotate:-7deg;--alpha:.075" alt="">
+    <img class="mobile-hide" src="vendor/zhuojg/extracted/chinese-calligraphy-dataset/chinese-calligraphy-dataset/年/117904.jpg" style="--x:38vw;--y:8vh;--size:76px;--rotate:5deg;--alpha:.065" alt="">
+    <img src="vendor/zhuojg/extracted/chinese-calligraphy-dataset/chinese-calligraphy-dataset/兰/103127.jpg" style="--x:61vw;--y:8vh;--size:90px;--rotate:10deg;--alpha:.08" alt="">
+    <img src="vendor/zhuojg/extracted/chinese-calligraphy-dataset/chinese-calligraphy-dataset/亭/116452.jpg" style="--x:73vw;--y:9vh;--size:122px;--rotate:-9deg;--alpha:.11" alt="">
+    <img src="vendor/zhuojg/extracted/chinese-calligraphy-dataset/chinese-calligraphy-dataset/序/117920.jpg" style="--x:87vw;--y:15vh;--size:112px;--rotate:13deg;--alpha:.095" alt="">
+    <img class="mobile-hide" src="vendor/zhuojg/extracted/chinese-calligraphy-dataset/chinese-calligraphy-dataset/之/122690.jpg" style="--x:48vw;--y:10vh;--size:62px;--rotate:-4deg;--alpha:.055" alt="">
+    <img src="vendor/zhuojg/extracted/chinese-calligraphy-dataset/chinese-calligraphy-dataset/会/116512.jpg" style="--x:2vw;--y:30vh;--size:92px;--rotate:12deg;--alpha:.085" alt="">
+    <img src="vendor/zhuojg/extracted/chinese-calligraphy-dataset/chinese-calligraphy-dataset/稽/120165.jpg" style="--x:17vw;--y:29vh;--size:78px;--rotate:-11deg;--alpha:.07" alt="">
+    <img class="mobile-hide" src="vendor/zhuojg/extracted/chinese-calligraphy-dataset/chinese-calligraphy-dataset/山/104425.jpg" style="--x:84vw;--y:31vh;--size:92px;--rotate:6deg;--alpha:.08" alt="">
+    <img class="edge-hide" src="vendor/zhuojg/extracted/chinese-calligraphy-dataset/chinese-calligraphy-dataset/阴/109612.jpg" style="--x:94vw;--y:43vh;--size:82px;--rotate:-16deg;--alpha:.065" alt="">
+
+    <img src="vendor/zhuojg/extracted/chinese-calligraphy-dataset/chinese-calligraphy-dataset/颜/109842.jpg" style="--x:6vw;--y:50vh;--size:118px;--rotate:-8deg;--alpha:.095" alt="">
+    <img src="vendor/zhuojg/extracted/chinese-calligraphy-dataset/chinese-calligraphy-dataset/真/119939.jpg" style="--x:23vw;--y:47vh;--size:76px;--rotate:14deg;--alpha:.065" alt="">
+    <img class="mobile-hide" src="vendor/zhuojg/extracted/chinese-calligraphy-dataset/chinese-calligraphy-dataset/卿/116952.jpg" style="--x:76vw;--y:49vh;--size:104px;--rotate:9deg;--alpha:.085" alt="">
+    <img src="vendor/zhuojg/extracted/chinese-calligraphy-dataset/chinese-calligraphy-dataset/多/117461.jpg" style="--x:89vw;--y:54vh;--size:90px;--rotate:-12deg;--alpha:.08" alt="">
+    <img src="vendor/zhuojg/extracted/chinese-calligraphy-dataset/chinese-calligraphy-dataset/宝/124148.jpg" style="--x:1vw;--y:65vh;--size:86px;--rotate:15deg;--alpha:.07" alt="">
+    <img src="vendor/zhuojg/extracted/chinese-calligraphy-dataset/chinese-calligraphy-dataset/塔/117417.jpg" style="--x:15vw;--y:70vh;--size:108px;--rotate:-7deg;--alpha:.085" alt="">
+    <img class="mobile-hide" src="vendor/zhuojg/extracted/chinese-calligraphy-dataset/chinese-calligraphy-dataset/碑/120048.jpg" style="--x:30vw;--y:80vh;--size:74px;--rotate:8deg;--alpha:.06" alt="">
+    <img src="vendor/zhuojg/extracted/chinese-calligraphy-dataset/chinese-calligraphy-dataset/大/117465.jpg" style="--x:68vw;--y:74vh;--size:98px;--rotate:-6deg;--alpha:.075" alt="">
+    <img src="vendor/zhuojg/extracted/chinese-calligraphy-dataset/chinese-calligraphy-dataset/唐/123595.jpg" style="--x:84vw;--y:73vh;--size:126px;--rotate:12deg;--alpha:.1" alt="">
+
+    <img src="vendor/zhuojg/extracted/chinese-calligraphy-dataset/chinese-calligraphy-dataset/欧/118974.jpg" style="--x:-1vw;--y:79vh;--size:104px;--rotate:-14deg;--alpha:.08" alt="">
+    <img src="vendor/zhuojg/extracted/chinese-calligraphy-dataset/chinese-calligraphy-dataset/阳/109610.jpg" style="--x:14vw;--y:86vh;--size:82px;--rotate:7deg;--alpha:.07" alt="">
+    <img class="mobile-hide" src="vendor/zhuojg/extracted/chinese-calligraphy-dataset/chinese-calligraphy-dataset/询/108717.jpg" style="--x:54vw;--y:82vh;--size:88px;--rotate:16deg;--alpha:.065" alt="">
+    <img class="mobile-hide" src="vendor/zhuojg/extracted/chinese-calligraphy-dataset/chinese-calligraphy-dataset/成/118226.jpg" style="--x:64vw;--y:23vh;--size:66px;--rotate:-14deg;--alpha:.05" alt="">
+    <img class="edge-hide" src="vendor/zhuojg/extracted/chinese-calligraphy-dataset/chinese-calligraphy-dataset/宫/117681.jpg" style="--x:96vw;--y:5vh;--size:78px;--rotate:8deg;--alpha:.065" alt="">
+    <img class="mobile-hide" src="vendor/zhuojg/extracted/chinese-calligraphy-dataset/chinese-calligraphy-dataset/泉/119140.jpg" style="--x:68vw;--y:35vh;--size:64px;--rotate:-5deg;--alpha:.05" alt="">
+    <img src="vendor/zhuojg/extracted/chinese-calligraphy-dataset/chinese-calligraphy-dataset/铭/121980.jpg" style="--x:92vw;--y:86vh;--size:84px;--rotate:-10deg;--alpha:.07" alt="">
+
+    <img src="vendor/zhuojg/extracted/chinese-calligraphy-dataset/chinese-calligraphy-dataset/怀/118061.jpg" style="--x:7vw;--y:4vh;--size:82px;--rotate:8deg;--alpha:.06" alt="">
+    <img class="mobile-hide" src="vendor/zhuojg/extracted/chinese-calligraphy-dataset/chinese-calligraphy-dataset/素/120359.jpg" style="--x:28vw;--y:4vh;--size:68px;--rotate:-13deg;--alpha:.055" alt="">
+    <img src="vendor/zhuojg/extracted/chinese-calligraphy-dataset/chinese-calligraphy-dataset/自/107989.jpg" style="--x:68vw;--y:2vh;--size:80px;--rotate:17deg;--alpha:.06" alt="">
+    <img class="mobile-hide" src="vendor/zhuojg/extracted/chinese-calligraphy-dataset/chinese-calligraphy-dataset/叙/123411.jpg" style="--x:79vw;--y:28vh;--size:70px;--rotate:-7deg;--alpha:.055" alt="">
+    <img src="vendor/zhuojg/extracted/chinese-calligraphy-dataset/chinese-calligraphy-dataset/草/108154.jpg" style="--x:31vw;--y:62vh;--size:84px;--rotate:12deg;--alpha:.06" alt="">
+    <img class="mobile-hide" src="vendor/zhuojg/extracted/chinese-calligraphy-dataset/chinese-calligraphy-dataset/圣/117329.jpg" style="--x:60vw;--y:62vh;--size:70px;--rotate:-12deg;--alpha:.05" alt="">
+    <img src="vendor/zhuojg/extracted/chinese-calligraphy-dataset/chinese-calligraphy-dataset/僧/116680.jpg" style="--x:4vw;--y:88vh;--size:78px;--rotate:5deg;--alpha:.06" alt="">
+    <img class="edge-hide" src="vendor/zhuojg/extracted/chinese-calligraphy-dataset/chinese-calligraphy-dataset/英/108113.jpg" style="--x:74vw;--y:88vh;--size:76px;--rotate:-15deg;--alpha:.06" alt="">
+
+    <img src="vendor/zhuojg/extracted/chinese-calligraphy-dataset/chinese-calligraphy-dataset/心/118033.jpg" style="--x:42vw;--y:20vh;--size:70px;--rotate:-5deg;--alpha:.05" alt="">
+    <img class="mobile-hide" src="vendor/zhuojg/extracted/chinese-calligraphy-dataset/chinese-calligraphy-dataset/摹/118493.jpg" style="--x:34vw;--y:36vh;--size:62px;--rotate:10deg;--alpha:.04" alt="">
+    <img src="vendor/zhuojg/extracted/chinese-calligraphy-dataset/chinese-calligraphy-dataset/手/118254.jpg" style="--x:52vw;--y:22vh;--size:68px;--rotate:-8deg;--alpha:.045" alt="">
+    <img class="mobile-hide" src="vendor/zhuojg/extracted/chinese-calligraphy-dataset/chinese-calligraphy-dataset/追/109169.jpg" style="--x:57vw;--y:70vh;--size:68px;--rotate:5deg;--alpha:.045" alt="">
+    <img src="vendor/zhuojg/extracted/chinese-calligraphy-dataset/chinese-calligraphy-dataset/观/108593.jpg" style="--x:38vw;--y:75vh;--size:82px;--rotate:-8deg;--alpha:.055" alt="">
+    <img class="mobile-hide" src="vendor/zhuojg/extracted/chinese-calligraphy-dataset/chinese-calligraphy-dataset/形/104730.jpg" style="--x:49vw;--y:84vh;--size:74px;--rotate:9deg;--alpha:.055" alt="">
+    <img src="vendor/zhuojg/extracted/chinese-calligraphy-dataset/chinese-calligraphy-dataset/神/107256.jpg" style="--x:64vw;--y:72vh;--size:88px;--rotate:7deg;--alpha:.065" alt="">
+    <img src="vendor/zhuojg/extracted/chinese-calligraphy-dataset/chinese-calligraphy-dataset/墨/103985.jpg" style="--x:90vw;--y:65vh;--size:112px;--rotate:-14deg;--alpha:.085" alt="">
+    <img src="vendor/zhuojg/extracted/chinese-calligraphy-dataset/chinese-calligraphy-dataset/临/116380.jpg" style="--x:20vw;--y:20vh;--size:70px;--rotate:16deg;--alpha:.055" alt="">
+    <img class="mobile-hide" src="vendor/zhuojg/extracted/chinese-calligraphy-dataset/chinese-calligraphy-dataset/池/119087.jpg" style="--x:88vw;--y:4vh;--size:66px;--rotate:-8deg;--alpha:.055" alt="">
+  </div>
+
+  <div class="shell">
+    <header class="top">
+        <div class="brand">
+        <div class="seal">追</div>
+        <div class="brand-text">
+          <h1>手追</h1>
+        </div>
+      </div>
+      <button id="homeBtn" data-testid="home-button">首页</button>
+    </header>
+
+    <section class="page active" id="homePage" data-testid="home-page">
+      <div class="hero">
+        <div class="hero-inner">
+          <div class="hero-mark">追</div>
+          <p class="subtitle">心摹手追 · 不过方寸之间</p>
+          <h2>手追</h2>
+          <p class="desc">选一帖，点一字，观其形，追其神。在纸上落笔之前，先在方寸之间看透它。</p>
+          <div class="searchbar">
+            <input id="searchInput" data-testid="search-input" placeholder="法帖、书家、书体…">
+            <button class="primary" id="searchBtn" data-testid="search-button">搜</button>
+          </div>
+          <button class="rain-toggle" id="rainToggle" title="雨声" aria-label="雨声" aria-pressed="false">雨</button>
+        </div>
+      </div>
+      <div class="results" id="resultsPanel">
+        <div class="content-title">
+          <h2 id="resultTitle">法帖</h2>
+          <p class="muted" id="resultCount"></p>
+        </div>
+        <div class="grid" id="postGrid" data-testid="post-grid"></div>
+      </div>
+    </section>
+
+    <section class="page" id="detailPage" data-testid="detail-page">
+      <div class="content-title">
+        <div>
+          <h2 id="detailTitle"></h2>
+          <p class="muted" id="detailMeta"></p>
+        </div>
+        <button id="backToHome" data-testid="back-home">返回搜索</button>
+      </div>
+      <div class="detail-layout">
+        <article class="viewer-card">
+          <div class="viewer-head">
+            <div>
+              <h3>法帖原图</h3>
+              <p class="muted">看整帖，下面选择全文单字。拖拽移动，滚轮或按钮缩放</p>
+            </div>
+            <div class="zoom-controls">
+              <button id="zoomOut" title="缩小">−</button>
+              <span class="muted" id="zoomText">100%</span>
+              <button id="zoomIn" title="放大">＋</button>
+              <button id="fitBtn" title="适合窗口">适配</button>
+            </div>
+          </div>
+          <div class="viewer" id="viewer" data-testid="viewer">
+            <img id="mainImage" alt="">
+            <div class="hotspots" id="hotspots" data-testid="hotspots"></div>
+            <div class="tap-hint">下方已收录全文单字</div>
+          </div>
+        </article>
+        <aside class="side-panel">
+          <div class="panel-head">
+            <div>
+              <h3>已切单字</h3>
+              <p class="muted" id="charCountText">点击任意字进入单字模式</p>
+            </div>
+          </div>
+          <div class="char-list" id="charList" data-testid="char-list"></div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="page" id="singlePage" data-testid="single-page">
+      <div class="content-title">
+        <div>
+          <h2 id="singleTitle"></h2>
+          <p class="muted" id="singleMeta"></p>
+        </div>
+        <button id="backToPost" data-testid="back-post">返回帖子</button>
+      </div>
+      <div class="single-layout">
+        <article class="single-card">
+          <h3>原帖单字</h3>
+          <p class="muted" id="charNote"></p>
+          <div class="char-preview" id="charPreview" style="margin-top:12px">
+            <img class="primary-sample" id="primarySample" alt="">
+            <div class="missing-original">
+              <div>
+                <div class="status-label" id="selectedCharA"></div>
+                <p id="emptyGlyphText">正在匹配真实书法字形…</p>
+              </div>
+            </div>
+            <div class="grid-lines"></div>
+          </div>
+        </article>
+      </div>
+      <p class="muted source" id="sourceLine" style="margin-top:18px"></p>
+    </section>
+  </div>
+
+  <script>
+    const posts = [
+      {
+        id: "lanting",
+        title: "神龙本《兰亭序》", author: "王羲之 / 冯承素摹", dynasty: "东晋 / 唐摹", script: "行书",
+        image: "https://commons.wikimedia.org/wiki/Special:Redirect/file/%E7%A5%9E%E9%BE%8D%E8%98%AD%E4%BA%AD%E5%BA%8F%E5%85%A8.JPG",
+        source: "Wikimedia Commons 公版图像",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:%E7%A5%9E%E9%BE%8D%E8%98%AD%E4%BA%AD%E5%BA%8F%E5%85%A8.JPG",
+        text: "永和九年岁在癸丑暮春之初会于会稽山阴之兰亭修禊事也群贤毕至少长咸集此地有崇山峻岭茂林修竹又有清流激湍映带左右引以为流觞曲水列坐其次虽无丝竹管弦之盛一觞一咏亦足以畅叙幽情是日也天朗气清惠风和畅仰观宇宙之大俯察品类之盛所以游目骋怀足以极视听之娱信可乐也夫人之相与俯仰一世或取诸怀抱悟言一室之内或因寄所托放浪形骸之外虽趣舍万殊静躁不同当其欣于所遇暂得于己快然自足不知老之将至及其所之既倦情随事迁感慨系之矣向之所欣俯仰之间已为陈迹犹不能不以之兴怀况修短随化终期于尽古人云死生亦大矣岂不痛哉每览昔人兴感之由若合一契未尝不临文嗟悼不能喻之于怀固知一死生为虚诞齐彭殇为妄作后之视今亦犹今之视昔悲夫故列叙时人录其所述虽世殊事异所以兴怀其致一也后之览者亦将有感于斯文"
+      },
+      {
+        id: "kuaixue",
+        title: "王羲之《快雪时晴帖》", author: "王羲之", dynasty: "东晋 / 唐摹", script: "行书",
+        image: "https://commons.wikimedia.org/wiki/Special:Redirect/file/The_Calligraphy_Model_Sunny_after_Snow_by_Wang_Xizhi.jpg",
+        source: "Wikimedia Commons", sourceUrl: "https://commons.wikimedia.org/wiki/File:The_Calligraphy_Model_Sunny_after_Snow_by_Wang_Xizhi.jpg",
+        text: "羲之顿首快雪时晴佳想安善未果为结力不次王羲之顿首山阴张侯"
+      },
+      {
+        id: "pingan",
+        title: "王羲之《平安何如奉橘三帖》", author: "王羲之", dynasty: "东晋 / 唐摹", script: "行书",
+        image: "https://commons.wikimedia.org/wiki/Special:Redirect/file/Three_Calligraphy_Models_by_Wang_Xizhi.jpg",
+        source: "Wikimedia Commons", sourceUrl: "https://commons.wikimedia.org/wiki/File:Three_Calligraphy_Models_by_Wang_Xizhi.jpg",
+        text: "此粗平安修载来十余日诸人近集存想明日当复悉奉橘三百枚霜未降未可多得"
+      },
+      {
+        id: "shangyu",
+        title: "王羲之《上虞帖》", author: "王羲之", dynasty: "东晋 / 唐摹", script: "行草",
+        image: "https://commons.wikimedia.org/wiki/Special:Redirect/file/Wang_Xizhi_Shang_Yu_Tie.jpg",
+        source: "Wikimedia Commons", sourceUrl: "https://commons.wikimedia.org/wiki/File:Wang_Xizhi_Shang_Yu_Tie.jpg",
+        text: "得书知问吾夜来腹痛不堪见卿甚恨想行复来修龄来经日今在上虞月未当去重熙旦便西与别不可言不知安所在未审时意云何甚令人耿耿"
+      },
+      {
+        id: "shiqiri",
+        title: "王羲之《十七日帖》", author: "王羲之", dynasty: "东晋 / 宋元拓", script: "草书",
+        image: "https://commons.wikimedia.org/wiki/Special:Redirect/file/%E6%9D%B1%E6%99%89_%E7%8E%8B%E7%BE%B2%E4%B9%8B_%E5%8D%81%E4%B8%83%E6%97%A5%E5%B8%96_%E5%8D%81%E4%B8%89%E4%B8%96%E7%BA%AA%E6%8B%93%E6%9C%AC-On_the_Seventeenth_Day_MET_DP363563.jpg",
+        source: "Wikimedia Commons / MET", sourceUrl: "https://commons.wikimedia.org/wiki/File:%E6%9D%B1%E6%99%89_%E7%8E%8B%E7%BE%B2%E4%B9%8B_%E5%8D%81%E4%B8%83%E6%97%A5%E5%B8%96_%E5%8D%81%E4%B8%89%E4%B8%96%E7%BA%AA%E6%8B%93%E6%9C%AC-On_the_Seventeenth_Day_MET_DP363563.jpg",
+        text: "十七日先书郗司马未去即日得足下书为慰先书以具示复数字吾前东粗足作佳观吾为逸少"
+      },
+      {
+        id: "youmu",
+        title: "王羲之《游目帖》", author: "王羲之", dynasty: "东晋 / 近代摹本", script: "草书",
+        image: "https://commons.wikimedia.org/wiki/Special:Redirect/file/Yumokucho.jpg",
+        source: "Wikimedia Commons", sourceUrl: "https://commons.wikimedia.org/wiki/File:Yumokucho.jpg",
+        text: "省足下别疏具彼土山川诸奇扬雄蜀都左太冲三都殊为不备悉彼故为多奇益令其游目意足也"
+      },
+      {
+        id: "huaisu",
+        title: "怀素《自叙帖》", author: "怀素", dynasty: "唐", script: "草书",
+        image: "https://commons.wikimedia.org/wiki/Special:Redirect/file/Huaisu%20-%20Autobiography.jpg",
+        source: "Wikimedia Commons", sourceUrl: "https://commons.wikimedia.org/wiki/File:Huaisu_-_Autobiography.jpg",
+        text: "怀素家长沙幼而事佛经禅之暇颇好笔翰然恨未能远睹前人之奇迹所见甚浅遂担笈杖锡西游上国谒见当代名公错综其事遗编绝简往往遇之豁然心胸略无疑滞鱼笺绢素多所尘点士大夫不以为怪焉颜刑部书家者流精极笔法水镜之辨许在末行又以尚书司勋郎卢象小宗伯张正言曾为歌诗故叙之曰开士怀素僧中之英气概通疏性灵豁畅精心草圣积有岁时江岭之间其名大著"
+      },
+      {
+        id: "kusun",
+        title: "怀素《苦笋帖》", author: "怀素", dynasty: "唐", script: "草书",
+        image: "https://commons.wikimedia.org/wiki/Special:Redirect/file/%E6%80%80%E7%B4%A0%20%E8%8B%A6%E7%AC%8B%E5%B8%96.jpg",
+        source: "Wikimedia Commons", sourceUrl: "https://commons.wikimedia.org/wiki/File:%E6%80%80%E7%B4%A0%20%E8%8B%A6%E7%AC%8B%E5%B8%96.jpg",
+        text: "苦笋及茗异常佳乃可径来怀素上"
+      },
+      {
+        id: "huaisu-qianziwen",
+        title: "怀素《草书千字文》", author: "怀素", dynasty: "唐 / 明拓", script: "草书",
+        image: "https://commons.wikimedia.org/wiki/Special:Redirect/file/%E6%80%80%E7%B4%A0%E8%8D%89%E4%B9%A6%E5%8D%83%E5%AD%97%E6%96%87-%E6%98%8E%E6%88%90%E5%8C%96%E5%85%AD%E5%B9%B4%EF%BC%881470%EF%BC%89-%E9%87%8A%E6%80%80%E7%B4%A0%E4%B9%A6-%E8%A5%BF%E5%AE%89%E7%A2%91%E6%9E%97%E7%AC%AC%E4%B8%89%E5%AE%A4%202023-09-29%2001.jpg",
+        source: "Wikimedia Commons", sourceUrl: "https://commons.wikimedia.org/wiki/File:%E6%80%80%E7%B4%A0%E8%8D%89%E4%B9%A6%E5%8D%83%E5%AD%97%E6%96%87-%E6%98%8E%E6%88%90%E5%8C%96%E5%85%AD%E5%B9%B4%EF%BC%881470%EF%BC%89-%E9%87%8A%E6%80%80%E7%B4%A0%E4%B9%A6-%E8%A5%BF%E5%AE%89%E7%A2%91%E6%9E%97%E7%AC%AC%E4%B8%89%E5%AE%A4%202023-09-29%2001.jpg",
+        text: "天地玄黄宇宙洪荒日月盈昃辰宿列张寒来暑往秋收冬藏闰余成岁律吕调阳"
+      },
+      {
+        id: "duobao",
+        title: "颜真卿《多宝塔碑》", author: "颜真卿", dynasty: "唐", script: "楷书",
+        image: "https://commons.wikimedia.org/wiki/Special:Redirect/file/%E5%A4%9A%E5%AE%9D%E5%A1%94%E7%A2%91.%E5%94%90.%E9%A2%9C%E7%9C%9F%E5%8D%BF.%E4%B9%A6.%E6%B8%85%E4%B8%AD%E6%99%9A%E6%9C%9F%E6%8B%93%E7%89%87.%E4%B8%9C%E4%BA%AC%E5%9B%BD%E7%AB%8B%E5%8D%9A%E7%89%A9%E9%A6%86%E8%97%8F.jpg",
+        source: "Wikimedia Commons", sourceUrl: "https://commons.wikimedia.org/wiki/Category:Stele_of_the_Abundant_Treasure_Pagoda",
+        text: "大唐西京千福寺多宝佛塔感应碑文南阳岑勋撰朝议郎判尚书武部员外郎琅邪颜真卿书"
+      },
+      {
+        id: "jizhi",
+        title: "颜真卿《祭侄文稿》", author: "颜真卿", dynasty: "唐", script: "行草",
+        image: "https://commons.wikimedia.org/wiki/Special:Redirect/file/%E5%94%90%E9%A1%8F%E7%9C%9F%E5%8D%BF%E7%A5%AD%E5%A7%AA%E6%96%87%E7%A8%BF%20%E5%8D%B7.jpg",
+        source: "Wikimedia Commons", sourceUrl: "https://commons.wikimedia.org/wiki/File:%E5%94%90%E9%A1%8F%E7%9C%9F%E5%8D%BF%E7%A5%AD%E5%A7%AA%E6%96%87%E7%A8%BF%20%E5%8D%B7.jpg",
+        text: "维乾元元年岁次戊戌九月庚午朔三日壬申第十三叔银青光禄大夫使持节蒲州诸军事蒲州刺史上轻车都尉丹阳县开国侯真卿以清酌庶羞祭于亡侄赠赞善大夫季明之灵"
+      },
+      {
+        id: "yanqinli",
+        title: "颜真卿《颜勤礼碑》", author: "颜真卿", dynasty: "唐", script: "楷书",
+        image: "https://commons.wikimedia.org/wiki/Special:Redirect/file/Yan%20Qinli%20Stele.jpg",
+        source: "Wikimedia Commons", sourceUrl: "https://commons.wikimedia.org/wiki/File:Yan%20Qinli%20Stele.jpg",
+        text: "唐故秘书省著作郎夔州都督府长史上护军颜君神道碑曾祖勤礼祖昭甫父惟贞"
+      },
+      {
+        id: "zhengzuowei",
+        title: "颜真卿《争座位帖》", author: "颜真卿", dynasty: "唐 / 拓本", script: "行书",
+        image: "https://commons.wikimedia.org/wiki/Special:Redirect/file/Controversy%20of%20Seating%20Protocol%20Yan%20Zhenqing%20Rubbing.jpg",
+        source: "Wikimedia Commons", sourceUrl: "https://commons.wikimedia.org/wiki/File:Controversy%20of%20Seating%20Protocol%20Yan%20Zhenqing%20Rubbing.jpg",
+        text: "十一月日金紫光禄大夫检校刑部尚书兼御史大夫上柱国鲁郡开国公颜真卿谨奉书"
+      },
+      {
+        id: "jiucheng",
+        title: "欧阳询《九成宫醴泉铭》", author: "欧阳询", dynasty: "唐 / 宋拓", script: "楷书",
+        image: "https://commons.wikimedia.org/wiki/Special:Redirect/file/%E5%AE%8B%E6%8B%93%E4%B9%9D%E6%88%90%E5%AE%AB%E9%86%B4%E6%B3%89%E9%93%AD%E5%86%8C_2.jpg",
+        source: "Wikimedia Commons", sourceUrl: "https://commons.wikimedia.org/wiki/Category:%E5%AE%8B%E6%8B%93%E4%B9%9D%E6%88%90%E5%AE%AB%E9%86%B4%E6%B3%89%E9%93%AD%E5%86%8C",
+        text: "九成宫醴泉铭秘书监检校侍中钜鹿郡公臣魏徵奉敕撰"
+      },
+      {
+        id: "bushang",
+        title: "欧阳询《卜商帖》", author: "欧阳询", dynasty: "唐", script: "行书",
+        image: "https://commons.wikimedia.org/wiki/Special:Redirect/file/Ouyang%20Xun%20Bu%20Shang%20Tie.jpg",
+        source: "Wikimedia Commons", sourceUrl: "https://commons.wikimedia.org/wiki/File:Ouyang%20Xun%20Bu%20Shang%20Tie.jpg",
+        text: "卜商帖欧阳询行书墨迹率更令笔意峻整点画森然"
+      },
+      {
+        id: "ouyang-qianziwen",
+        title: "欧阳询《行书千字文》", author: "欧阳询", dynasty: "唐", script: "行书",
+        image: "https://commons.wikimedia.org/wiki/Special:Redirect/file/%E6%AC%A7%E9%98%B3%E8%AF%A2%E8%A1%8C%E4%B9%A6%E3%80%8A%E5%8D%83%E5%AD%97%E6%96%87%E3%80%8B.jpg",
+        source: "Wikimedia Commons", sourceUrl: "https://commons.wikimedia.org/wiki/File:%E6%AC%A7%E9%98%B3%E8%AF%A2%E8%A1%8C%E4%B9%A6%E3%80%8A%E5%8D%83%E5%AD%97%E6%96%87%E3%80%8B.jpg",
+        text: "天地玄黄宇宙洪荒日月盈昃辰宿列张寒来暑往秋收冬藏"
+      },
+      {
+        id: "zhanghan",
+        title: "欧阳询《张翰帖》", author: "欧阳询", dynasty: "唐", script: "行书",
+        image: "https://commons.wikimedia.org/wiki/Special:Redirect/file/%E6%AC%A7%E9%98%B3%E8%AF%A2%E8%A1%8C%E4%B9%A6%E5%BC%A0%E7%BF%B0%E5%B8%961.jpg",
+        source: "Wikimedia Commons", sourceUrl: "https://commons.wikimedia.org/wiki/File:%E6%AC%A7%E9%98%B3%E8%AF%A2%E8%A1%8C%E4%B9%A6%E5%BC%A0%E7%BF%B0%E5%B8%961.jpg",
+        text: "张翰帖欧阳询行书翰思吴中菰菜莼羹鲈鱼脍遂命驾而归"
+      },
+      {
+        id: "gushisitie",
+        title: "张旭《古诗四帖》", author: "张旭", dynasty: "唐", script: "草书",
+        image: "https://commons.wikimedia.org/wiki/Special:Redirect/file/Zhang%20Xu%20Gu%20Shi%20Si%20Tie.jpg",
+        source: "Wikimedia Commons", sourceUrl: "https://commons.wikimedia.org/wiki/File:Zhang%20Xu%20Gu%20Shi%20Si%20Tie.jpg",
+        text: "东明九芝盖北烛五云车飘飖入倒景出没上烟霞春泉鸣大壑皓月吐层岑"
+      },
+      {
+        id: "xuanmita",
+        title: "柳公权《玄秘塔碑》", author: "柳公权", dynasty: "唐", script: "楷书",
+        image: "https://commons.wikimedia.org/wiki/Special:Redirect/file/%E5%94%90%20%E6%9F%B3%E5%85%AC%E6%9D%83%20%E7%8E%84%E7%A7%98%E5%A1%94%E7%A2%91%E6%95%B4%E6%8B%93.jpg",
+        source: "Wikimedia Commons", sourceUrl: "https://commons.wikimedia.org/wiki/File:%E5%94%90%20%E6%9F%B3%E5%85%AC%E6%9D%83%20%E7%8E%84%E7%A7%98%E5%A1%94%E7%A2%91%E6%95%B4%E6%8B%93.jpg",
+        text: "唐故左街僧录内供奉三教谈论引驾大德安国寺上座赐紫大达法师玄秘塔碑铭并序"
+      },
+      {
+        id: "shencejun",
+        title: "柳公权《神策军碑》", author: "柳公权", dynasty: "唐", script: "楷书",
+        image: "https://commons.wikimedia.org/wiki/Special:Redirect/file/Stele%20of%20the%20Army%20of%20Inspired%20Strategy%20WDL3046.jpg",
+        source: "Wikimedia Commons", sourceUrl: "https://commons.wikimedia.org/wiki/File:Stele%20of%20the%20Army%20of%20Inspired%20Strategy%20WDL3046.jpg",
+        text: "皇帝巡幸左神策军纪圣德碑并序柳公权书楷法清劲骨力遒健"
+      },
+      {
+        id: "luoshenfu",
+        title: "赵孟頫《洛神赋》", author: "赵孟頫", dynasty: "元", script: "行书",
+        image: "https://commons.wikimedia.org/wiki/Special:Redirect/file/%E8%B5%B5%E5%AD%9F%E9%A0%AB%E8%A1%8C%E4%B9%A6%E6%B4%9B%E7%A5%9E%E8%B5%8B%E5%8D%B7.png",
+        source: "Wikimedia Commons", sourceUrl: "https://commons.wikimedia.org/wiki/File:%E8%B5%B5%E5%AD%9F%E9%A0%AB%E8%A1%8C%E4%B9%A6%E6%B4%9B%E7%A5%9E%E8%B5%8B%E5%8D%B7.png",
+        text: "黄初三年余朝京师还济洛川古人有言斯水之神名曰宓妃感宋玉对楚王神女之事遂作斯赋"
+      }
+    ];
+
+    posts.forEach(p => { p.chars = Array.from(p.text).map((c,i) => ({char:c, index:i, originalImage:"", note:`全文第 ${i+1} 字。原帖单字切图暂未入库。`})); });
+
+    const state = { query:"", resultsVisible:false, post:posts[0], char:posts[0].chars[0], scale:1, tx:0, ty:0, dragging:false, moved:false, lastX:0, lastY:0 };
+    const localLibrary = { loaded:false, characters:{} };
+    const rain = { audio:null, canvas:null, ctx:null, raf:null, layers:[], on:false, primed:false, fade:null, reducedMotion:false, lastTime:0 };
+    const $ = q => document.querySelector(q);
+    const pages = ["homePage","detailPage","singlePage"].map(id => $("#"+id));
+    function showPage(id) { pages.forEach(p => p.classList.toggle("active", p.id===id)); document.body.classList.toggle("home-view", id==="homePage"); }
+    function searchPosts() { const q=state.query.trim().toLowerCase(); if(!q) return posts; return posts.filter(p=>`${p.title} ${p.author} ${p.dynasty} ${p.script} ${p.text}`.toLowerCase().includes(q)); }
+    function renderHome() { const r=searchPosts(); $("#resultsPanel").classList.toggle("on",state.resultsVisible); $("#resultTitle").textContent=state.query?"检索":"法帖"; $("#resultCount").textContent=r.length+" 个帖子"; $("#postGrid").innerHTML=""; if(!state.resultsVisible) return; r.forEach(post=>{const c=document.createElement("article");c.className="post-card";c.dataset.testid="post-"+post.id;c.innerHTML=`<div class="thumb"><img src="${post.image}" alt="${post.title}"></div><div class="body"><span class="tag">${post.script}</span><h3>${post.title}</h3><p class="muted">${post.author}<br>${post.dynasty}</p></div>`;c.querySelector("img").addEventListener("error",e=>e.currentTarget.closest(".thumb").classList.add("missing"));c.addEventListener("click",()=>openPost(post.id));$("#postGrid").appendChild(c);}); }
+    function submitSearch() { state.resultsVisible=true; renderHome(); requestAnimationFrame(()=>$("#resultsPanel").scrollIntoView({behavior:"smooth", block:"start"})); }
+    function openPost(id) { state.post=posts.find(p=>p.id===id); state.char=state.post.chars[0]; $("#detailTitle").textContent=state.post.title; $("#detailMeta").textContent=state.post.author+" · "+state.post.dynasty+" · "+state.post.script; $("#mainImage").onload=fitImage; $("#mainImage").src=state.post.image; $("#mainImage").alt=state.post.title; renderChars(); $("#hotspots").innerHTML=""; showPage("detailPage"); }
+    function renderChars() { $("#charList").innerHTML=""; $("#charCountText").textContent=`全文 ${state.post.chars.length} 个字，点击任意字进入单字模式`; state.post.chars.forEach(item=>{const b=document.createElement("button");b.className="char-button";b.dataset.testid="char-"+item.index;b.innerHTML=`<strong>${item.char}</strong><span class="index">第 ${item.index+1} 字</span>`;b.addEventListener("click",()=>openSingle(item.index));$("#charList").appendChild(b);}); }
+    function openSingle(i) { state.char=state.post.chars[i]; $("#singleTitle").textContent=state.char.char+" · 第 "+(state.char.index+1)+" 字"; $("#singleMeta").textContent=state.post.title+" · "+state.post.script; renderSingleGlyph(); $("#sourceLine").innerHTML=`资料：${state.post.source} · <a href="${state.post.sourceUrl}" target="_blank" rel="noreferrer">查看原图</a>`; showPage("singlePage"); }
+    function renderSingleGlyph() {
+      const img = $("#primarySample");
+      const preview = $("#charPreview");
+      const samples = localLibrary.characters[state.char.char] || [];
+      preview.classList.remove("has-glyph","is-empty");
+      img.removeAttribute("src");
+      img.alt = "";
+      $("#selectedCharA").textContent = `当前字：${state.char.char}`;
+      if (!localLibrary.loaded) {
+        preview.classList.add("is-empty");
+        $("#emptyGlyphText").textContent = "正在匹配真实书法字形…";
+        $("#charNote").textContent = `第 ${state.char.index+1} 字「${state.char.char}」 · 正在加载本地字形库`;
+        return;
+      }
+      if (!samples.length) {
+        preview.classList.add("is-empty");
+        $("#emptyGlyphText").textContent = "暂无此字字形。";
+        $("#charNote").textContent = `第 ${state.char.index+1} 字「${state.char.char}」 · 暂无本地真实字形`;
+        return;
+      }
+      preview.classList.add("has-glyph");
+      img.src = samples[0].image;
+      img.alt = `真实书法字形：${state.char.char}`;
+      $("#charNote").textContent = `第 ${state.char.index+1} 字「${state.char.char}」 · 已匹配真实书法字形`;
+    }
+    async function loadLocalLibrary() { try{const r=await fetch("data/characters.local.json",{cache:"no-store"});if(!r.ok)return;const p=await r.json();localLibrary.loaded=true;localLibrary.characters=p.characters||{};if($("#singlePage").classList.contains("active"))renderSingleGlyph()}catch(e){localLibrary.loaded=false} }
+    function fitImage() { const v=$("#viewer"),img=$("#mainImage"),r=v.getBoundingClientRect(); state.scale=Math.max(Math.min(r.width/img.naturalWidth,r.height/img.naturalHeight)*.9,.03); state.tx=state.ty=0; updateImage(); }
+    function updateImage() { $("#mainImage").style.transform=`translate(calc(-50% + ${state.tx}px), calc(-50% + ${state.ty}px)) scale(${state.scale})`; $("#zoomText").textContent=Math.round(state.scale*100)+"%"; }
+    function zoom(m){state.scale=Math.min(Math.max(state.scale*m,.03),8);updateImage();}
+    function initRainAudio() {
+      rain.audio = new Audio("assets/audio/rain-loop.mp3");
+      rain.audio.loop = true;
+      rain.audio.preload = "auto";
+      rain.audio.muted = true;
+      rain.audio.volume = 0;
+      rain.audio.play().catch(()=>{});
+    }
+    async function primeRainAudio() {
+      if (!rain.audio) initRainAudio();
+      rain.audio.muted = false;
+      rain.primed = true;
+      try { await rain.audio.play(); } catch(e) {}
+    }
+    function fadeRainVolume(target, duration=900) {
+      if (!rain.audio) return;
+      cancelAnimationFrame(rain.fade);
+      const audio = rain.audio;
+      const start = audio.volume;
+      const startTime = performance.now();
+      const tick = now => {
+        const progress = Math.min((now - startTime) / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        audio.volume = start + (target - start) * eased;
+        if (progress < 1) {
+          rain.fade = requestAnimationFrame(tick);
+        } else if (target === 0 && !rain.on) {
+          audio.pause();
+        }
+      };
+      rain.fade = requestAnimationFrame(tick);
+    }
+    function updateRainButton() {
+      const button = $("#rainToggle");
+      button.classList.toggle("active", rain.on);
+      button.setAttribute("aria-pressed", rain.on ? "true" : "false");
+      button.textContent = rain.on ? "止" : "雨";
+      button.title = rain.on ? "停止雨声" : "雨声";
+      button.setAttribute("aria-label", rain.on ? "停止雨声" : "雨声");
+    }
+    async function startRain() {
+      if (rain.on) return;
+      rain.on = true;
+      await primeRainAudio();
+      fadeRainVolume(.075, 2200);
+      updateRainButton();
+    }
+    function stopRain() {
+      if (!rain.on) return;
+      rain.on = false;
+      fadeRainVolume(0, 850);
+      updateRainButton();
+    }
+    function toggleRain() { rain.on ? stopRain() : startRain(); }
+    function startRainAfterFirstGesture(event) {
+      if (event && event.target && event.target.closest && event.target.closest("#rainToggle")) return;
+      if (!rain.primed && !rain.on) startRain();
+    }
+    function initRainCanvas() {
+      rain.reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      rain.canvas = $("#rainCanvas");
+      if (!rain.canvas || rain.reducedMotion) return;
+      rain.ctx = rain.canvas.getContext("2d");
+      resizeRainCanvas();
+      window.addEventListener("resize",resizeRainCanvas);
+      rain.lastTime = performance.now();
+      rain.raf = requestAnimationFrame(animateRain);
+    }
+    function resizeRainCanvas() {
+      if (!rain.canvas || !rain.ctx) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const width = window.innerWidth;
+      const height = window.innerHeight;
+      rain.canvas.width = Math.ceil(width * dpr);
+      rain.canvas.height = Math.ceil(height * dpr);
+      rain.canvas.style.width = width + "px";
+      rain.canvas.style.height = height + "px";
+      rain.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const area = width * height;
+      rain.layers = [
+        createRainLayer(Math.round(area / 10500), 10, 20, 90, 155, .04, .08, .42),
+        createRainLayer(Math.round(area / 18000), 18, 34, 165, 255, .052, .112, .62),
+        createRainLayer(Math.round(area / 36000), 30, 56, 270, 420, .068, .142, .82)
+      ];
+    }
+    function createRainLayer(count, minLength, maxLength, minSpeed, maxSpeed, minAlpha, maxAlpha, width) {
+      return Array.from({length:Math.max(count, 18)}, () => ({
+        x: Math.random() * window.innerWidth,
+        y: Math.random() * window.innerHeight,
+        length: minLength + Math.random() * (maxLength - minLength),
+        speed: minSpeed + Math.random() * (maxSpeed - minSpeed),
+        angle: (100 + Math.random() * 18) * Math.PI / 180,
+        alpha: minAlpha + Math.random() * (maxAlpha - minAlpha),
+        width,
+        sway: (Math.random() - .5) * 22,
+        phase: Math.random() * Math.PI * 2
+      }));
+    }
+    function animateRain(now) {
+      const delta = Math.min((now - rain.lastTime) / 1000, .033);
+      rain.lastTime = now;
+      drawRainFrame(delta, now / 1000);
+      rain.raf = requestAnimationFrame(animateRain);
+    }
+    function drawRainFrame(delta, time) {
+      const ctx = rain.ctx;
+      const width = window.innerWidth;
+      const height = window.innerHeight;
+      ctx.clearRect(0,0,width,height);
+      ctx.lineCap = "round";
+      rain.layers.forEach((layer, layerIndex) => {
+        layer.forEach(drop => {
+          const wind = Math.sin(time * .22 + drop.phase) * drop.sway;
+          drop.x += (Math.cos(drop.angle) * drop.speed + wind) * delta;
+          drop.y += Math.sin(drop.angle) * drop.speed * delta;
+          if (drop.y - drop.length > height || drop.x < -80 || drop.x > width + 80) {
+            drop.x = Math.random() * width;
+            drop.y = -drop.length - Math.random() * height * .25;
+          }
+          const dx = Math.cos(drop.angle) * drop.length;
+          const dy = Math.sin(drop.angle) * drop.length;
+          const mist = layerIndex === 0 ? .65 : 1;
+          ctx.strokeStyle = `rgba(72, 101, 96, ${drop.alpha * mist})`;
+          ctx.lineWidth = drop.width;
+          ctx.beginPath();
+          ctx.moveTo(drop.x, drop.y);
+          ctx.lineTo(drop.x + dx, drop.y + dy);
+          ctx.stroke();
+        });
+      });
+    }
+
+    $("#searchInput").addEventListener("input",e=>{state.query=e.target.value});
+    $("#searchInput").addEventListener("keydown",e=>{startRainAfterFirstGesture();if(e.key==="Enter")submitSearch()});
+    $("#searchBtn").addEventListener("click",submitSearch);
+    $("#rainToggle").addEventListener("click",toggleRain);
+    window.addEventListener("pointerdown",startRainAfterFirstGesture,{once:true});
+    window.addEventListener("keydown",startRainAfterFirstGesture,{once:true});
+    $("#homeBtn").addEventListener("click",()=>showPage("homePage"));
+    $("#backToHome").addEventListener("click",()=>showPage("homePage"));
+    $("#backToPost").addEventListener("click",()=>showPage("detailPage"));
+    $("#zoomIn").addEventListener("click",()=>zoom(1.18));
+    $("#zoomOut").addEventListener("click",()=>zoom(.85));
+    $("#fitBtn").addEventListener("click",fitImage);
+    $("#viewer").addEventListener("pointerdown",e=>{state.dragging=true;state.moved=false;state.lastX=e.clientX;state.lastY=e.clientY;$("#viewer").classList.add("dragging");$("#viewer").setPointerCapture(e.pointerId)});
+    $("#viewer").addEventListener("pointermove",e=>{if(!state.dragging)return;const dx=e.clientX-state.lastX,dy=e.clientY-state.lastY;if(Math.hypot(dx,dy)>2)state.moved=true;state.tx+=dx;state.ty+=dy;state.lastX=e.clientX;state.lastY=e.clientY;updateImage()});
+    $("#viewer").addEventListener("pointerup",e=>{state.dragging=false;$("#viewer").classList.remove("dragging");$("#viewer").releasePointerCapture(e.pointerId)});
+    $("#viewer").addEventListener("wheel",e=>{e.preventDefault();zoom(e.deltaY<0?1.08:.92)},{passive:false});
+    window.addEventListener("resize",()=>{if($("#detailPage").classList.contains("active"))fitImage()});
+    window.addEventListener("pagehide",stopRain);
+    initRainAudio(); initRainCanvas(); renderHome(); loadLocalLibrary();
+  </script>
+</body>
+</html>
